@@ -366,7 +366,7 @@ Absolute, uses diffent tag:
 
 `{rsrcset}` prints the value of a `srcset` attribute with width descriptors. The widths are the real widths
 of the thumbnails (read from the source header, EXIF orientation included), so e.g. `ifresize-` on a small image
-does not produce duplicate entries:
+does not produce duplicate entries. Params over `maxWidth`/`maxHeight` are skipped (they would get HTTP 400):
 
 ``` latte
 <img src="{rlink 'photo.jpg', '800x'}" srcset="{rsrcset 'photo.jpg', ['400x', '800x', '1200x']}" sizes="100vw" alt="">

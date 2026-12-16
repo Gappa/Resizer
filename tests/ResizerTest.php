@@ -307,6 +307,33 @@ class ResizerTest extends TestCase
 	}
 
 
+	public function testOutputDimensionsOverLimits(): void
+	{
+		$dto = new ResizerConfigDTO;
+		$dto->tempDir = __DIR__ . '/../temp';
+		$dto->wwwDir = __DIR__;
+		$dto->library = 'Gd';
+		$dto->maxWidth = 300;
+		$dto->maxHeight = 300;
+		$config = new ResizerConfig($dto);
+		$resizer = new Resizer($config, new OutputFormat(new Request(new UrlScript), $config));
+
+		$dimensions = static function (string $params) use ($resizer): ?array {
+			$output = $resizer->getOutputDimensions(self::$image, $params);
+			return $output === null ? null : [$output->getWidth(), $output->getHeight()];
+		};
+
+		// the source is 500x500, the limits themselves are allowed
+		$this->assertSame([300, 300], $dimensions('300x'));
+		$this->assertSame([300, 300], $dimensions('x300'));
+		$this->assertSame([300, 200], $dimensions('c300xc200'));
+		// process() refuses the same params
+		$this->assertNull($dimensions('301x'));
+		$this->assertNull($dimensions('x301'));
+		$this->assertNull($dimensions('c200xc301'));
+	}
+
+
 	public function testUpscale(): void
 	{
 		// the source is 500x500
