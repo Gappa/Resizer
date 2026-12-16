@@ -128,6 +128,7 @@ final class Resizer implements IResizer
 	{
 		try {
 			$geometry = new Geometry($params ?? ResizerLinkGenerator::PARAMS_AUTO, $this->config->isUpscaleAllowed());
+			$this->assertRequestedDimensionsAllowed($geometry->getResizerParams()); // process() refuses them
 			$source = $this->dimensionsReader->read($this->getSourceImagePath($path));
 			return $source === null ? null : $geometry->getOutputDimensions($source);
 		} catch (ResizerException) {

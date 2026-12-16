@@ -529,6 +529,18 @@ class ResizerLinkGeneratorTest extends TestCase
 	}
 
 
+	public function testSrcsetSkipsParamsOverDimensionLimits(): void
+	{
+		[$generator] = $this->create(null, overrides: ['maxWidth' => 200, 'maxHeight' => 200]);
+
+		// the resize presenter refuses c400xc200 (width) and c150xc250 (height), the limits themselves are allowed
+		$this->assertSame(
+			'/ir/c100xc50/fixtures/test.png 100w, /ir/c200xc100/fixtures/test.png 200w',
+			$generator->srcset($this->createLinkStub(), self::IMAGE, ['c100xc50', 'c400xc200', 'c150xc250', 'c200xc100']),
+		);
+	}
+
+
 	public function testPicture(): void
 	{
 		[$generator] = $this->create(null, webp: true, overrides: ['isJxlSupportedByServer' => true, 'upgradePng2Jxl' => true]);
